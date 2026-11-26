@@ -32,3 +32,23 @@ The project uses Breadth-First Search (BFS) to analyze network reachability, sho
 ## Status
 
 Under active development.
+
+## Getting Started
+
+The sequential BFS baseline is implemented and tested.
+
+For installation, compilation, dataset generation, correctness
+testing, and benchmarking instructions, see:
+
+[Build and Run Guide](docs/phase1_run_guide.md)
+
+## Implementation Progress
+
+- [x] Sequential BFS and shortest-path reconstruction
+- [x] Synthetic graph dataset generator
+- [x] Automated correctness tests
+- [x] Sequential performance benchmarks
+- [ ] OpenMP parallel BFS
+- [ ] Optimized OpenMP BFS
+- [ ] MPI distributed BFS
+- [ ] Advanced attack-path analysis and visualization
