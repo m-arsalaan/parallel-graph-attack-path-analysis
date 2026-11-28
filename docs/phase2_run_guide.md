@@ -24,7 +24,7 @@ tests/fixtures/small_attack_graph.csv 0 5
 ## Correctness Testing
 python3 tests/test_parallel_bfs.py
 
-156 parallel checks passed across four datasets,
+192 parallel checks passed across five datasets (including the test fixture),
 four thread counts, and selected source/target pairs.
 
 ## Performance Evaluation
@@ -32,6 +32,7 @@ Datasets:
 - 10,000 nodes / 50,000 edges
 - 100,000 nodes / 500,000 edges
 - 500,000 nodes / 2,000,000 edges
+- 1,000,000 nodes / 5,000,000 edges
 
 The generated CSV datasets belong in data/.
 See docs/phase1_run_guide.md for dataset preparation.
@@ -52,8 +53,9 @@ The plotting script requires matplotlib.
 - Efficiency = Speedup / Thread count * 100
 
 ## Results
-The best measured mean speedup was approximately
-1.49x with four OpenMP threads on the 500K-node graph.
+The best measured mean speedup in the fan-on benchmark was
+2.27x with eight OpenMP threads on the 1M-node graph.
+Parallel efficiency was 28.3%.
 
 Results are saved in:
 - results/parallel_benchmark.csv
@@ -62,3 +64,25 @@ Results are saved in:
 
 Parallel BFS may return a different equally short path
 because node discovery order can vary between threads.
+
+## Phase 2 Experiment Environment
+
+- Host CPU: Intel Core i5-1135G7 (4 cores / 8 threads)
+- Operating system: Kali Linux in VMware
+- VM memory: 8 GB
+- VM processors: 8 vCPUs
+- External laptop cooling fan: ON during final benchmark
+- All four graph sizes were benchmarked under this VM configuration.
+- Cooling was not independently verified as the cause of performance changes.
+
+## Reproduce the 1M-Node Dataset
+
+```bash
+python3 scripts/generate_graph.py \
+    --nodes 1000000 \
+    --edges 5000000 \
+    --output data/graph_1m.csv \
+    --seed 42
+```
+
+The generated dataset is excluded from Git because it can be reproduced.

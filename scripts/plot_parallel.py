@@ -5,7 +5,7 @@ with open("results/parallel_benchmark.csv", newline="") as f:
     rows = list(csv.DictReader(f))
 
 threads = [1, 2, 4, 8]
-datasets = ["10k", "100k", "500k"]
+datasets = ["10k", "100k", "500k", "1m"]
 
 def values(dataset, metric):
     selected = [

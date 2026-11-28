@@ -14,6 +14,8 @@ datasets = [
      [(0, 99999), (50000, 99999), (99999, 0)]),
     ("data/graph_500k.csv",
      [(0, 499999), (250000, 499999), (499999, 0)]),
+    ("data/graph_1m.csv",
+     [(0, 999999), (500000, 999999), (999999, 0)]),
 ]
 
 def run(program, filename, source, target, threads=None):

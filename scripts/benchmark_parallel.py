@@ -9,8 +9,8 @@ DATASETS = [
     ("10k", "data/graph_10k.csv", 9999),
     ("100k", "data/graph_100k.csv", 99999),
     ("500k", "data/graph_500k.csv", 499999),
+    ("1m", "data/graph_1m.csv", 999999),
 ]
-
 CONFIGS = [
     ("serial", 1),
     ("openmp", 1),
