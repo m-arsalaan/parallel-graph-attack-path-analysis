@@ -1,54 +1,183 @@
 # Parallel Graph and Attack-Path Analysis
 
-A graph-based cybersecurity analysis project designed to identify potential attack paths in simulated networks and evaluate sequential and parallel graph-processing techniques.
+A C++ project that evaluates sequential, shared-memory parallel, and distributed-process implementations of Breadth-First Search (BFS) on synthetic directed attack-graph datasets.
 
-## Overview
+The current implementation focuses on graph reachability and shortest-path traversal. It also provides correctness tests, reproducible benchmark scripts, and strong- and approximate weak-scaling analysis.
 
-The project uses Breadth-First Search (BFS) to analyze network reachability, shortest attack paths, and critical nodes and connections. It explores parallel computing approaches to improve processing performance on large attack graphs.
+## Phase 3 implementation status
 
-## Planned Features
+The following BFS implementations are included:
 
-- Sequential and parallel BFS implementations
-- Shared-memory processing using OpenMP
-- Distributed-memory processing using MPI
-- Shortest-path and critical-node/edge analysis
-- Synthetic attack-graph generation and visualization
-- Performance benchmarking and scalability analysis
+| Implementation | Description |
+|---|---|
+| Sequential BFS | Single-threaded reference implementation |
+| Original OpenMP BFS | Level-synchronous frontier processing using shared-memory threads |
+| CSR-Optimized OpenMP BFS | CSR graph storage, guided scheduling, atomic node discovery, and thread-local frontier buffers |
+| MPI-Based Distributed BFS | Cyclic vertex ownership, discovery-message exchange with `MPI_Alltoallv`, and collective synchronization |
 
-## Tech Stack
+The MPI implementation was evaluated using multiple processes within one VMware virtual machine. It has not been benchmarked across separate physical machines. Each MPI process currently reads the CSV input during setup, so input loading is replicated rather than fully distributed.
 
-- **C++17** — Graph processing and core algorithms
-- **OpenMP** — Shared-memory parallelism
-- **MPI** — Distributed-memory parallelism
-- **Python** — Dataset generation, visualization, and analysis
+**Scope note:** The current repository implements BFS-based reachability and shortest-path analysis on synthetic graphs. Advanced attack-path risk scoring, critical-node/edge analysis, and interactive graph visualization are not claimed as completed features in this phase.
 
-## Development Strategy
+## Technology stack
 
-- `main` — Stable versions
-- `develop` — Active development
-- `feature/*` — Individual features
-- Version tags — Milestone and stable releases
+- **C++17** — BFS implementations
+- **OpenMP** — Shared-memory parallel processing
+- **Open MPI** — Multi-process message passing
+- **Python 3** — Dataset generation, automated tests, benchmarking, and plotting
+- **Matplotlib** — Performance charts
 
-## Status
+## Repository structure
 
-Under active development.
+```text
+.
+├── src/       # Sequential, OpenMP, optimized OpenMP, and MPI BFS
+├── scripts/   # Dataset generation, benchmarks, confirmation, and plotting
+├── tests/     # Automated correctness and graph-topology tests
+├── results/   # Raw benchmark CSVs, summaries, and performance charts
+└── docs/      # Phase 1–3 run guides and experimental report
+```
 
-## Getting Started
+Generated graph datasets are created locally in `data/` when needed. The generated CSV files are excluded from Git to avoid committing large reproducible datasets.
 
-The sequential BFS baseline is implemented and tested.
+## Build the implementations
 
-For installation, compilation, dataset generation, correctness
-testing, and benchmarking instructions, see:
+### Requirements
 
-[Build and Run Guide](docs/phase1_run_guide.md)
+Install a C++17 compiler, OpenMP support, Open MPI development tools, Python 3, and Matplotlib.
 
-## Implementation Progress
+From the repository root, build all four implementations:
 
-- [x] Sequential BFS and shortest-path reconstruction
-- [x] Synthetic graph dataset generator
-- [x] Automated correctness tests
-- [x] Sequential performance benchmarks
-- [ ] OpenMP parallel BFS
-- [ ] Optimized OpenMP BFS
-- [ ] MPI distributed BFS
-- [ ] Advanced attack-path analysis and visualization
+```bash
+mkdir -p build data results
+
+g++ -std=c++17 -O2 -Wall -Wextra \
+  src/serial_bfs.cpp -o build/serial_bfs
+
+g++ -std=c++17 -O2 -Wall -Wextra -fopenmp \
+  src/parallel_bfs.cpp -o build/parallel_bfs
+
+g++ -std=c++17 -O2 -Wall -Wextra -fopenmp \
+  src/optimized_openmp_bfs.cpp -o build/optimized_openmp_bfs
+
+mpic++ -std=c++17 -O2 -Wall -Wextra \
+  src/mpi_bfs.cpp -o build/mpi_bfs
+```
+
+## Run the sample graph
+
+The included small graph fixture can be used to run each implementation:
+
+```bash
+./build/serial_bfs tests/fixtures/small_attack_graph.csv 0 5
+
+OMP_NUM_THREADS=4 ./build/parallel_bfs \
+  tests/fixtures/small_attack_graph.csv 0 5
+
+OMP_NUM_THREADS=4 ./build/optimized_openmp_bfs \
+  tests/fixtures/small_attack_graph.csv 0 5
+
+mpirun -np 4 ./build/mpi_bfs \
+  tests/fixtures/small_attack_graph.csv 0 5
+```
+
+The expected shortest distance for this fixture is **3**. Equivalent shortest paths may differ because parallel discovery order can vary.
+
+## Run correctness tests
+
+Run the automated tests from the repository root:
+
+```bash
+python3 tests/test_serial_bfs.py
+python3 tests/test_parallel_bfs.py
+python3 tests/test_optimized_openmp_bfs.py
+python3 tests/test_mpi_bfs.py
+python3 tests/test_extended_bfs.py
+python3 tests/test_graph_topologies.py
+```
+
+The Phase 3 experimental report records **1,124 successful correctness checks** across the documented validation categories. These are test results, not a proof for every possible graph.
+
+## Generate datasets and reproduce benchmarks
+
+Example: generate the 1-million-vertex, 5-million-edge graph:
+
+```bash
+python3 scripts/generate_graph.py \
+  --nodes 1000000 \
+  --edges 5000000 \
+  --output data/graph_1m.csv \
+  --seed 42
+```
+
+Run the main strong-scaling benchmark:
+
+```bash
+python3 scripts/benchmark_phase3.py \
+  --datasets 10K 100K 500K 1M \
+  --runs 10 \
+  --warmups 1 \
+  --seed 42 \
+  --prefix phase3_full_comparison
+```
+
+Run the 1M-graph independent confirmation:
+
+```bash
+python3 scripts/benchmark_phase3.py \
+  --datasets 1M \
+  --runs 10 \
+  --warmups 1 \
+  --seed 123 \
+  --prefix phase3_1m_confirmation
+```
+
+Run weak-scaling experiments and their confirmation:
+
+```bash
+python3 scripts/benchmark_weak_scaling.py \
+  --runs 10 --warmups 1 --seed 42
+
+python3 scripts/confirm_weak_scaling.py
+```
+
+Generate the four Phase 3 charts:
+
+```bash
+python3 scripts/plot_phase3.py
+```
+
+See [Phase 3 Run Guide](docs/phase3_run_guide.md) for the complete reproduction instructions and [Phase 3 Experimental Report](docs/phase3_experimental_report.md) for methodology, raw-result interpretation, and limitations.
+
+## Selected Phase 3 results
+
+On the 1-million-vertex graph in the first full benchmark campaign:
+
+| Implementation | Configuration | Median BFS time | Speedup |
+|---|---:|---:|---:|
+| Sequential BFS | 1 process | 136.39 ms | 1.00x |
+| Original OpenMP BFS | 8 threads | 65.37 ms | 2.09x |
+| CSR-Optimized OpenMP BFS | 8 threads | 53.01 ms | 2.57x |
+| MPI-Based Distributed BFS | 4 processes | 111.89 ms | 1.22x |
+| MPI-Based Distributed BFS | 8 processes | 168.63 ms | 0.81x |
+
+An independent 1M-graph confirmation recorded **2.51x speedup** for CSR-Optimized OpenMP with eight threads.
+
+The experiments were run in Kali Linux under VMware on an Intel Core i5-1135G7 host, using an 8-vCPU VM allocation. MPI results therefore describe multi-process execution within one VM, not a multi-node cluster. BFS traversal timings exclude graph loading and preprocessing. Weak scaling is approximate because graph topology and traversal characteristics change with dataset size.
+
+The committed `results/` directory contains benchmark CSVs, summary files, and the Phase 2 and Phase 3 performance charts. Raw samples are retained, including timing outliers; consult the experimental report before drawing conclusions from individual measurements.
+
+## Documentation
+
+- [Phase 3 Run Guide](docs/phase3_run_guide.md)
+- [Phase 3 Experimental Report](docs/phase3_experimental_report.md)
+- [Phase 2 Run Guide](docs/phase2_run_guide.md)
+- [Phase 1 Run Guide](docs/phase1_run_guide.md)
+- [Parallelization Plan](docs/parallelization_plan.md)
+
+## Development branches
+
+- `main` — default branch
+- `develop` — development and integration branch
+- `feature/*` — feature-specific development branches
+
