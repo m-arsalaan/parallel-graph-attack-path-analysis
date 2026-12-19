@@ -1,5 +1,12 @@
 # Parallel Graph and Attack-Path Analysis
 
+![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![OpenMP](https://img.shields.io/badge/OpenMP-239120?style=for-the-badge)
+![MPI](https://img.shields.io/badge/MPI-Distributed-orange?style=for-the-badge)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+
+
 A C++ project that evaluates sequential, shared-memory parallel, and distributed-process implementations of Breadth-First Search (BFS) on synthetic directed attack-graph datasets.
 
 The current implementation focuses on graph reachability and shortest-path traversal. It also provides correctness tests, reproducible benchmark scripts, and strong- and approximate weak-scaling analysis.
