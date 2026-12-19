@@ -181,3 +181,44 @@ The committed `results/` directory contains benchmark CSVs, summary files, and t
 - `develop` — development and integration branch
 - `feature/*` — feature-specific development branches
 
+
+
+## Phase 4 — Hybrid BFS and Critical-Path Analysis
+
+### Hybrid MPI + OpenMP BFS
+
+Combines MPI distributed processing with OpenMP shared-memory parallelism using cyclic vertex ownership, local CSR storage, parallel frontier processing, thread-local communication buffers, and MPI collective communication.
+
+Build: `mpic++ -O3 -fopenmp -std=c++17 -Wall -Wextra -pedantic src/hybrid_bfs.cpp -o build/hybrid_bfs`
+
+Run: `OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE mpirun --oversubscribe --map-by slot --bind-to none -np 2 ./build/hybrid_bfs data/graph_1m.csv 0 999999`
+
+Hybrid correctness tests: 24 checks passed across six graph types and four MPI/OpenMP configurations. Run with `python3 tests/test_hybrid_bfs.py`.
+
+### Critical-Path Analysis
+
+Analyzes intermediate nodes and edges on one selected shortest path. Classifications are TARGET-CRITICAL, PATH-DISRUPTING, and NOT PATH-CRITICAL.
+
+Build: `g++ -O3 -march=native -std=c++17 -Wall -Wextra -pedantic src/critical_path_analysis.cpp -o build/critical_path_analysis`
+
+Run: `./build/critical_path_analysis data/graph_15m.csv 0 14999999`
+
+Tests: `python3 -m pytest tests/test_critical_path_analysis.py -v` (4 tests passed).
+
+Limitation: This is targeted analysis of one selected shortest path, not exhaustive graph-wide criticality or attack-risk scoring.
+
+### Controlled 15M-Node Benchmark
+
+Seven measured rounds on a graph with 15 million nodes and 75 million edges:
+
+| Configuration | Median BFS time | Speedup |
+|---|---:|---:|
+| Serial | 3368.34 ms | 1.000x |
+| Original OpenMP (8 threads) | 1567.07 ms | 2.149x |
+| Optimized OpenMP (8 threads) | 1400.75 ms | 2.405x |
+| MPI (8 processes) | 1734.18 ms | 1.942x |
+| Hybrid (2 MPI x 4 threads) | 1900.55 ms | 1.772x |
+
+All configurations reached the target at shortest distance 11. Hybrid demonstrates MPI/OpenMP integration but was not fastest on this VM.
+
+Evidence: `results/phase4_15m_fiveway_controlled_raw.csv`, `results/phase4_15m_fiveway_controlled_summary.csv`, `results/phase4_final_15m/`, and `results/phase4_critical_analysis_15m_distance_aware.txt`.

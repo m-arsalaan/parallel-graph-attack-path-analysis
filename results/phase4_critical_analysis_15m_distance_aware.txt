@@ -1,0 +1,60 @@
+Total nodes: 15000000
+Total edges: 75000000
+Baseline reachable nodes: 15000000
+Shortest distance: 11
+Shortest path: 0 -> 9320200 -> 302340 -> 2038770 -> 3954686 -> 3954687 -> 4805897 -> 1257412 -> 5174446 -> 14683373 -> 13591532 -> 14999999
+
+CRITICAL-NODE ANALYSIS
+Node 9320200: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Node 302340: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Node 2038770: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Node 3954686: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999998, affected nodes=2
+Node 3954687: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Node 4805897: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Node 1257412: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Node 5174446: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Node 14683373: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Node 13591532: PATH-DISRUPTING, shortest distance=12, reachable nodes=14999999, affected nodes=1
+Target-critical nodes: 0
+Path-disrupting nodes: 1
+Unchanged nodes: 9
+
+CRITICAL-EDGE ANALYSIS
+Edge 0 -> 9320200: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 9320200 -> 302340: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 302340 -> 2038770: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 2038770 -> 3954686: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 3954686 -> 3954687: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=14999999, affected nodes=1
+Edge 3954687 -> 4805897: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 4805897 -> 1257412: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 1257412 -> 5174446: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 5174446 -> 14683373: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 14683373 -> 13591532: NOT PATH-CRITICAL, shortest distance=11, reachable nodes=15000000, affected nodes=0
+Edge 13591532 -> 14999999: PATH-DISRUPTING, shortest distance=12, reachable nodes=15000000, affected nodes=0
+Target-critical edges: 0
+Path-disrupting edges: 1
+Unchanged edges: 10
+Total analysis time: 64868.317 ms
+	Command being timed: "./build/critical_path_analysis data/graph_15m.csv 0 14999999"
+	User time (seconds): 69.17
+	System time (seconds): 0.46
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:10.16
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1118912
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 9507
+	Voluntary context switches: 1
+	Involuntary context switches: 569
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
