@@ -79,28 +79,3 @@ def test_path_disrupting_alternative_route():
     assert "Path-disrupting nodes: 1" in output
     assert "Target-critical edges: 0" in output
     assert "Path-disrupting edges: 2" in output
-
-
-def test_path_disrupting_alternative_route():
-    output = run_analysis(
-        "source,target\n"
-        "0,1\n"
-        "0,2\n"
-        "1,5\n"
-        "2,3\n"
-        "3,4\n"
-        "4,5\n",
-        0, 5
-    )
-
-    assert "Shortest distance: 2" in output
-
-    assert "Node 1: PATH-DISRUPTING" in output
-    assert "Edge 0 -> 1: PATH-DISRUPTING" in output
-    assert "Edge 1 -> 5: PATH-DISRUPTING" in output
-
-    assert "shortest distance=4" in output
-    assert "Target-critical nodes: 0" in output
-    assert "Path-disrupting nodes: 1" in output
-    assert "Target-critical edges: 0" in output
-    assert "Path-disrupting edges: 2" in output

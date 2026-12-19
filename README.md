@@ -193,7 +193,9 @@ Build: `mpic++ -O3 -fopenmp -std=c++17 -Wall -Wextra -pedantic src/hybrid_bfs.cp
 
 Run: `OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE mpirun --oversubscribe --map-by slot --bind-to none -np 2 ./build/hybrid_bfs data/graph_1m.csv 0 999999`
 
-Hybrid correctness tests: 24 checks passed across six graph types and four MPI/OpenMP configurations. Run with `python3 tests/test_hybrid_bfs.py`.
+Hybrid correctness tests: 24 checks across six graph types and four MPI/OpenMP configurations. Run with `python3 -u tests/test_hybrid_bfs.py`.
+
+Generate the 1M test graph using the dataset-generation instructions earlier in this README.
 
 ### Critical-Path Analysis
 
@@ -203,7 +205,7 @@ Build: `g++ -O3 -march=native -std=c++17 -Wall -Wextra -pedantic src/critical_pa
 
 Run: `./build/critical_path_analysis data/graph_15m.csv 0 14999999`
 
-Tests: `python3 -m pytest tests/test_critical_path_analysis.py -v` (4 tests passed).
+Tests: `python3 -m pytest -q tests/test_critical_path_analysis.py` (4 tests).
 
 Limitation: This is targeted analysis of one selected shortest path, not exhaustive graph-wide criticality or attack-risk scoring.
 
@@ -220,5 +222,9 @@ Seven measured rounds on a graph with 15 million nodes and 75 million edges:
 | Hybrid (2 MPI x 4 threads) | 1900.55 ms | 1.772x |
 
 All configurations reached the target at shortest distance 11. Hybrid demonstrates MPI/OpenMP integration but was not fastest on this VM.
+
+The controlled 15M benchmark used seven measured rounds per configuration. Its raw CSV contains 35 measurements. The CSV records BFS execution time; saved execution logs contain whole-program wall-clock measurements.
+
+The 1M benchmark runner is `scripts/benchmark_phase4.py`. It requires the Phase 3 serial, OpenMP, optimized OpenMP, MPI binaries, the Phase 4 hybrid binary, and `data/graph_1m.csv`. Run it with `python3 scripts/benchmark_phase4.py`.
 
 Evidence: `results/phase4_15m_fiveway_controlled_raw.csv`, `results/phase4_15m_fiveway_controlled_summary.csv`, `results/phase4_final_15m/`, and `results/phase4_critical_analysis_15m_distance_aware.txt`.
