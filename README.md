@@ -7,11 +7,11 @@
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
 
 
-A C++ project that evaluates sequential, shared-memory parallel, and distributed-process implementations of Breadth-First Search (BFS) on synthetic directed attack-graph datasets.
+A C++ project that evaluates sequential, shared-memory parallel, distributed-process, and hybrid MPI + OpenMP implementations of Breadth-First Search (BFS) on synthetic directed attack-graph datasets.
 
 The current implementation focuses on graph reachability and shortest-path traversal. It also provides correctness tests, reproducible benchmark scripts, and strong- and approximate weak-scaling analysis.
 
-## Phase 3 implementation status
+## BFS implementations
 
 The following BFS implementations are included:
 
@@ -21,10 +21,11 @@ The following BFS implementations are included:
 | Original OpenMP BFS | Level-synchronous frontier processing using shared-memory threads |
 | CSR-Optimized OpenMP BFS | CSR graph storage, guided scheduling, atomic node discovery, and thread-local frontier buffers |
 | MPI-Based Distributed BFS | Cyclic vertex ownership, discovery-message exchange with `MPI_Alltoallv`, and collective synchronization |
+| Hybrid MPI + OpenMP BFS | Distributed vertex ownership, local CSR storage, parallel frontier processing, and MPI communication |
 
 The MPI implementation was evaluated using multiple processes within one VMware virtual machine. It has not been benchmarked across separate physical machines. Each MPI process currently reads the CSV input during setup, so input loading is replicated rather than fully distributed.
 
-**Scope note:** The current repository implements BFS-based reachability and shortest-path analysis on synthetic graphs. Advanced attack-path risk scoring, critical-node/edge analysis, and interactive graph visualization are not claimed as completed features in this phase.
+**Scope note:** The project focuses on BFS-based reachability and shortest-path analysis on synthetic directed attack graphs. The hybrid implementation combines MPI distributed processing with OpenMP shared-memory parallelism.
 
 ## Technology stack
 
@@ -38,11 +39,11 @@ The MPI implementation was evaluated using multiple processes within one VMware 
 
 ```text
 .
-├── src/       # Sequential, OpenMP, optimized OpenMP, and MPI BFS
+├── src/       # Sequential, OpenMP, optimized OpenMP, MPI, and hybrid BFS
 ├── scripts/   # Dataset generation, benchmarks, confirmation, and plotting
 ├── tests/     # Automated correctness and graph-topology tests
 ├── results/   # Raw benchmark CSVs, summaries, and performance charts
-└── docs/      # Phase 1–3 run guides and experimental report
+└── docs/      # Project run guides and experimental documentation
 ```
 
 Generated graph datasets are created locally in `data/` when needed. The generated CSV files are excluded from Git to avoid committing large reproducible datasets.
@@ -53,7 +54,7 @@ Generated graph datasets are created locally in `data/` when needed. The generat
 
 Install a C++17 compiler, OpenMP support, Open MPI development tools, Python 3, and Matplotlib.
 
-From the repository root, build all four implementations:
+From the repository root, build all five implementations:
 
 ```bash
 mkdir -p build data results
@@ -69,6 +70,9 @@ g++ -std=c++17 -O2 -Wall -Wextra -fopenmp \
 
 mpic++ -std=c++17 -O2 -Wall -Wextra \
   src/mpi_bfs.cpp -o build/mpi_bfs
+
+mpic++ -std=c++17 -O3 -Wall -Wextra -fopenmp \
+  src/hybrid_bfs.cpp -o build/hybrid_bfs
 ```
 
 ## Run the sample graph
@@ -86,6 +90,9 @@ OMP_NUM_THREADS=4 ./build/optimized_openmp_bfs \
 
 mpirun -np 4 ./build/mpi_bfs \
   tests/fixtures/small_attack_graph.csv 0 5
+
+OMP_NUM_THREADS=2 OMP_DYNAMIC=FALSE mpirun --oversubscribe \
+  -np 2 ./build/hybrid_bfs tests/fixtures/small_attack_graph.csv 0 5
 ```
 
 The expected shortest distance for this fixture is **3**. Equivalent shortest paths may differ because parallel discovery order can vary.
@@ -100,6 +107,7 @@ python3 tests/test_parallel_bfs.py
 python3 tests/test_optimized_openmp_bfs.py
 python3 tests/test_mpi_bfs.py
 python3 tests/test_extended_bfs.py
+python3 -u tests/test_hybrid_bfs.py
 python3 tests/test_graph_topologies.py
 ```
 
@@ -190,7 +198,7 @@ The committed `results/` directory contains benchmark CSVs, summary files, and t
 
 
 
-## Phase 4 — Hybrid BFS and Critical-Path Analysis
+## Phase 4 — Hybrid BFS
 
 ### Hybrid MPI + OpenMP BFS
 
